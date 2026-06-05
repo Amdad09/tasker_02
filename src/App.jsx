@@ -11,7 +11,6 @@ function App() {
                 <Hero />
                 <TaskBoard />
             </div>
-
             <Footer />
         </div>
     );

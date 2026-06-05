@@ -1,45 +1,72 @@
 import { useState } from 'react';
 import ActionTask from './ActionTask';
-import SearchTask from './SearchTask';
+import AddModal from './AddModal';
+import SearchBox from './SearchBox';
 import TaskList from './TaskList';
-import AddTaskModal from './AddTaskModal';
 
 export default function TaskBoard() {
-    const defaultTask = {
-        id: crypto.randomUUID(),
-        title: 'Learn React',
-        description:
-            'React lets you build user interfaces out of individual pieces called components. Create your own React components like Thumbnail, LikeButton, and Video',
-        tags: ['web', 'react', 'js'],
-        priority: 'high',
-        isFavorite: false,
-    };
+    const [isOpenModal, setIsOpenModal] = useState(false);
+    const [editTask, setEditTask] = useState(null);
+    const [tasks, setTasks] = useState([
+        {
+            id: crypto.randomUUID(),
+            title: 'React native',
+            description:
+                'React lets you combine your markup, CSS, and JavaScript into custom “components”, reusable UI elements for your app. ',
+            priority: 'High',
+            tags: ['js', 'ts', 'java', 'next.js'],
+            isFavorite: true,
+        },
+    ]);
 
-    const [tasks, setTasks] = useState([defaultTask]);
-    const [showAddModal, setShowAddModal] = useState(false);
-
-    function handleAddTask(task) {
-        console.log(task);
-        setTasks([...tasks, task]);
-        setShowAddModal(false);
-    }
     function handleEditTask(task) {
-        
+        console.log(task);
+        setEditTask(task)
+        setIsOpenModal(true);
     }
-    console.log(tasks)
+
+    function handleAddEditTask(e,newTask,isAdd) {
+        e.preventDefault();
+        if (isAdd) {
+            setTasks((pre) => [...pre, newTask]);
+        } else {
+            setTasks(pre => pre.map(task => (
+                task.id === newTask.id? {...task, ...newTask}:task
+            )))
+        }
+        setEditTask(null);
+        setIsOpenModal(false);
+    }
+
+
+    function handleDelete(taskId) {
+        setTasks((pre) => pre.filter((task) => task.id !== taskId));
+    }
+
+    function handleAllDelete() {
+        setTasks([]);
+    }
+
     return (
         <section className="mb-20" id="tasks">
-            {showAddModal && <AddTaskModal onSave={handleAddTask} />}
             <div className="container">
+                {isOpenModal && (
+                    <AddModal
+                        editTask={editTask}
+                        onSave={handleAddEditTask}
+                        onClose={() => setIsOpenModal(false)}
+                    />
+                )}
                 <div className="p-2 flex justify-end">
-                    <SearchTask />
+                    <SearchBox />
                 </div>
-
                 <div className="rounded-xl border border-[rgba(206,206,206,0.12)] bg-[#1D212B] px-6 py-8 md:px-9 md:py-16">
                     <ActionTask
-                        onAddClick={() => setShowAddModal((pre) => !pre)}
+                        onAllDelete={handleAllDelete}
+                        onAdd={() => setIsOpenModal(true)}
                     />
-                    <TaskList tasks={tasks} onEdit={handleEditTask} />
+
+                    <TaskList onDelete={handleDelete} onEdit={handleEditTask} tasks={tasks} />
                 </div>
             </div>
         </section>
